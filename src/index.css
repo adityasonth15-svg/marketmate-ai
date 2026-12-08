@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-forest: #145C45;
+  --color-forest-hover: #0F4A37;
+  --color-sage: #DDEBE3;
+  --color-sage-soft: #EEF5F0;
+  --color-canvas: #081410;
+  --color-surface: #0F221A;
+  --color-charcoal: #F4F7F5;
+  --color-muted: #9EB3A7;
+  --color-subtle: #7E978B;
+  --color-lime-accent: #C6E8A0;
+  --color-border-hairline: rgba(255, 255, 255, 0.09);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #081410;
+    color: #F4F7F5;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #C6E8A0;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-display {
+  font-family: var(--font-display);
+}
+
+/* Hide scrollbars cleanly for horizontal tactile category rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Dark Atmospheric Editorial 3D surfaces & compositor-only utilities */
+.figma-dot-canvas {
+  background-image: radial-gradient(rgba(198, 232, 160, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.figma-surface-3d {
+  background: linear-gradient(180deg, rgba(20, 44, 35, 0.86) 0%, rgba(11, 27, 21, 0.94) 100%);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.1) inset,
+    0 -2px 0 0 rgba(0, 0, 0, 0.35) inset,
+    0 16px 36px -10px rgba(0, 0, 0, 0.55),
+    0 2px 8px -2px rgba(0, 0, 0, 0.35);
+}
+
+.figma-surface-3d:hover {
+  box-shadow:
+    0 1px 0 0 rgba(198, 232, 160, 0.22) inset,
+    0 -2px 0 0 rgba(0, 0, 0, 0.42) inset,
+    0 24px 48px -14px rgba(0, 0, 0, 0.68),
+    0 0 28px -8px rgba(45, 140, 103, 0.22);
+}
+
+.figma-btn-3d {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.24) inset,
+    0 -3px 0 0 rgba(4, 24, 17, 0.58) inset,
+    0 12px 24px -6px rgba(0, 0, 0, 0.48);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms ease;
+}
+
+.figma-btn-3d:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 0 rgba(198, 232, 160, 0.34) inset,
+    0 -3px 0 0 rgba(4, 24, 17, 0.62) inset,
+    0 18px 32px -8px rgba(0, 0, 0, 0.58);
+}
+
+.figma-btn-3d:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.16) inset,
+    0 -1px 0 0 rgba(4, 24, 17, 0.5) inset,
+    0 4px 10px -3px rgba(0, 0, 0, 0.42);
+}
+
+.figma-btn-lime-3d {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.65) inset,
+    0 -3px 0 0 rgba(62, 104, 38, 0.38) inset,
+    0 12px 28px -6px rgba(0, 0, 0, 0.5);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms ease;
+}
+
+.figma-btn-lime-3d:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.78) inset,
+    0 -3px 0 0 rgba(62, 104, 38, 0.42) inset,
+    0 18px 34px -6px rgba(198, 232, 160, 0.22);
+}
+
+.figma-btn-lime-3d:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.figma-icon-3d {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.22) inset,
+    0 -3px 0 0 rgba(4, 20, 14, 0.48) inset,
+    0 10px 20px -4px rgba(0, 0, 0, 0.48);
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes floatSlowReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-slow-reverse {
+  animation: floatSlowReverse 6.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

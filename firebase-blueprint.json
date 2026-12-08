@@ -1,0 +1,449 @@
+{
+  "entities": {
+    "BusinessProfile": {
+      "title": "BusinessProfile",
+      "description": "Small business profile created during onboarding and managed in Settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the business owner."
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Name of the small business."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Restaurant",
+            "Café",
+            "Clothing Store",
+            "Grocery Store",
+            "Beauty & Salon",
+            "Electronics",
+            "Home Business",
+            "Other"
+          ],
+          "description": "Primary business category."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "City, neighborhood, or service area."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Short description of the business."
+        },
+        "productsServices": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Comma-separated or plain text list of key products and services."
+        },
+        "targetAudience": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Primary customer groups the business serves."
+        },
+        "marketingGoals": {
+          "type": "array",
+          "description": "Up to 8 selected marketing goals."
+        },
+        "preferredPlatforms": {
+          "type": "array",
+          "description": "Up to 6 preferred social channels (Instagram, Facebook, WhatsApp, LinkedIn)."
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Whether onboarding has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the business profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the business profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessName",
+        "category",
+        "location",
+        "description",
+        "productsServices",
+        "targetAudience",
+        "marketingGoals",
+        "preferredPlatforms",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "A marketing campaign owned by a business with optional AI strategy plan.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "product": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "targetAudience": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "Instagram",
+            "Facebook",
+            "WhatsApp",
+            "LinkedIn",
+            "Multi-Channel"
+          ]
+        },
+        "budget": {
+          "type": "number"
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Active", "Completed"]
+        },
+        "aiPlan": {
+          "type": "object",
+          "description": "Optional AI-generated campaign strategy details."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessId",
+        "name",
+        "product",
+        "objective",
+        "targetAudience",
+        "platform",
+        "budget",
+        "startDate",
+        "endDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContentItem": {
+      "title": "ContentItem",
+      "description": "Saved marketing copy generated in the AI Content Studio.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["Instagram", "Facebook", "WhatsApp", "LinkedIn"]
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["Professional", "Friendly", "Creative", "Persuasive", "Funny"]
+        },
+        "contentType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "angle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "hashtags": {
+          "type": "array"
+        },
+        "callToAction": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "bestTimeToPost": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessId",
+        "productName",
+        "platform",
+        "tone",
+        "contentType",
+        "angle",
+        "caption",
+        "hashtags",
+        "callToAction",
+        "bestTimeToPost",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromotionalOffer": {
+      "title": "PromotionalOffer",
+      "description": "Saved promotional offer generated in Offers & Promotions.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "product": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "productPrice": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "offerType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "targetAudience": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "suggestedDiscount": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "marketingMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessId",
+        "product",
+        "productPrice",
+        "offerType",
+        "title",
+        "description",
+        "targetAudience",
+        "suggestedDiscount",
+        "marketingMessage",
+        "createdAt"
+      ]
+    },
+    "AssistantMessage": {
+      "title": "AssistantMessage",
+      "description": "Message stored in the business owner's AI Marketing Assistant chat history.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "businessId", "role", "text", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product or service with an uploaded photo, price, and description.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "price": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 240,
+          "pattern": "^($|/api/uploads/[a-zA-Z0-9_\\-]+/[a-zA-Z0-9_\\-]+\\.(jpg|png|webp))$"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessId",
+        "name",
+        "price",
+        "category",
+        "description",
+        "imageUrl",
+        "featured",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/businesses/{userId}": {
+      "schema": { "$ref": "#/entities/BusinessProfile" },
+      "description": "Owner-isolated business profile keyed by Firebase Auth UID."
+    },
+    "/businesses/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Products and services catalog with uploaded photos belonging to the business."
+    },
+    "/businesses/{userId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Marketing campaigns belonging to the business."
+    },
+    "/businesses/{userId}/contentItems/{contentId}": {
+      "schema": { "$ref": "#/entities/ContentItem" },
+      "description": "Saved AI-generated marketing content items."
+    },
+    "/businesses/{userId}/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/PromotionalOffer" },
+      "description": "Saved AI-generated promotional offers."
+    },
+    "/businesses/{userId}/assistantMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/AssistantMessage" },
+      "description": "AI Marketing Assistant chat history for the business."
+    }
+  }
+}

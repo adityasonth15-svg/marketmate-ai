@@ -1,0 +1,348 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function businessExists(userId) {
+      return exists(/databases/$(database)/documents/businesses/$(userId));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidBusinessProfile(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'businessName', 'category', 'location', 'description',
+        'productsServices', 'targetAudience', 'marketingGoals',
+        'preferredPlatforms', 'onboardingCompleted', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'businessName', 'category', 'location', 'description',
+        'productsServices', 'targetAudience', 'marketingGoals',
+        'preferredPlatforms', 'onboardingCompleted', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId && isValidId(data.ownerId)
+      && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 120
+      && data.category is string && data.category in [
+        'Restaurant', 'Café', 'Clothing Store', 'Grocery Store',
+        'Beauty & Salon', 'Electronics', 'Home Business', 'Other'
+      ]
+      && data.location is string && data.location.size() >= 1 && data.location.size() <= 140
+      && data.description is string && data.description.size() <= 800
+      && data.productsServices is string && data.productsServices.size() <= 600
+      && data.targetAudience is string && data.targetAudience.size() <= 300
+      && data.marketingGoals is list && data.marketingGoals.size() <= 8
+      && (data.marketingGoals.size() == 0 || (data.marketingGoals[0] is string && data.marketingGoals[0].size() <= 80))
+      && data.preferredPlatforms is list && data.preferredPlatforms.size() <= 6
+      && data.preferredPlatforms.hasOnly(['Instagram', 'Facebook', 'WhatsApp', 'LinkedIn'])
+      && data.onboardingCompleted is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAiPlan(plan) {
+      return plan is map
+        && plan.keys().hasOnly([
+          'strategy', 'targetAudience', 'contentIdeas',
+          'postingSchedule', 'budgetAllocation', 'expectedObjectives'
+        ])
+        && (!('strategy' in plan) || (plan.strategy is string && plan.strategy.size() <= 1500))
+        && (!('targetAudience' in plan) || (plan.targetAudience is string && plan.targetAudience.size() <= 800))
+        && (!('contentIdeas' in plan) || (plan.contentIdeas is list && plan.contentIdeas.size() <= 12 && (plan.contentIdeas.size() == 0 || plan.contentIdeas[0] is map)))
+        && (!('postingSchedule' in plan) || (plan.postingSchedule is list && plan.postingSchedule.size() <= 14 && (plan.postingSchedule.size() == 0 || plan.postingSchedule[0] is map)))
+        && (!('budgetAllocation' in plan) || (plan.budgetAllocation is list && plan.budgetAllocation.size() <= 10 && (plan.budgetAllocation.size() == 0 || plan.budgetAllocation[0] is map)))
+        && (!('expectedObjectives' in plan) || (plan.expectedObjectives is list && plan.expectedObjectives.size() <= 10 && (plan.expectedObjectives.size() == 0 || (plan.expectedObjectives[0] is string && plan.expectedObjectives[0].size() <= 240))));
+    }
+
+    function isValidCampaign(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'businessId', 'name', 'product', 'objective',
+        'targetAudience', 'platform', 'budget', 'startDate',
+        'endDate', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'businessId', 'name', 'product', 'objective',
+        'targetAudience', 'platform', 'budget', 'startDate',
+        'endDate', 'status', 'aiPlan', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+      && data.businessId is string && data.businessId == userId && isValidId(data.businessId)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+      && data.product is string && data.product.size() >= 1 && data.product.size() <= 160
+      && data.objective is string && data.objective.size() >= 1 && data.objective.size() <= 180
+      && data.targetAudience is string && data.targetAudience.size() <= 240
+      && data.platform is string && data.platform in [
+        'Instagram', 'Facebook', 'WhatsApp', 'LinkedIn', 'Multi-Channel'
+      ]
+      && (data.budget is int || data.budget is float) && data.budget >= 0 && data.budget <= 1000000
+      && data.startDate is string && data.startDate.size() <= 20
+      && data.endDate is string && data.endDate.size() <= 20
+      && data.status is string && data.status in ['Draft', 'Active', 'Completed']
+      && (!('aiPlan' in data) || isValidAiPlan(data.aiPlan))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidContentItem(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'businessId', 'productName', 'platform', 'tone',
+        'contentType', 'angle', 'caption', 'hashtags',
+        'callToAction', 'bestTimeToPost', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'businessId', 'productName', 'platform', 'tone',
+        'contentType', 'angle', 'caption', 'hashtags',
+        'callToAction', 'bestTimeToPost', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+      && data.businessId is string && data.businessId == userId && isValidId(data.businessId)
+      && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160
+      && data.platform is string && data.platform in ['Instagram', 'Facebook', 'WhatsApp', 'LinkedIn']
+      && data.tone is string && data.tone in ['Professional', 'Friendly', 'Creative', 'Persuasive', 'Funny']
+      && data.contentType is string && data.contentType.size() >= 1 && data.contentType.size() <= 80
+      && data.angle is string && data.angle.size() <= 80
+      && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 3000
+      && data.hashtags is list && data.hashtags.size() <= 20
+      && (data.hashtags.size() == 0 || (data.hashtags[0] is string && data.hashtags[0].size() <= 60))
+      && data.callToAction is string && data.callToAction.size() <= 240
+      && data.bestTimeToPost is string && data.bestTimeToPost.size() <= 80
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOffer(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'businessId', 'product', 'productPrice', 'offerType',
+        'title', 'description', 'targetAudience', 'suggestedDiscount',
+        'marketingMessage', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'businessId', 'product', 'productPrice', 'offerType',
+        'title', 'description', 'targetAudience', 'suggestedDiscount',
+        'marketingMessage', 'createdAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+      && data.businessId is string && data.businessId == userId && isValidId(data.businessId)
+      && data.product is string && data.product.size() >= 1 && data.product.size() <= 160
+      && data.productPrice is string && data.productPrice.size() <= 40
+      && data.offerType is string && data.offerType.size() >= 1 && data.offerType.size() <= 80
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+      && data.description is string && data.description.size() <= 800
+      && data.targetAudience is string && data.targetAudience.size() <= 200
+      && data.suggestedDiscount is string && data.suggestedDiscount.size() <= 80
+      && data.marketingMessage is string && data.marketingMessage.size() >= 1 && data.marketingMessage.size() <= 1500
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAssistantMessage(data, userId) {
+      return data.keys().hasAll(['ownerId', 'businessId', 'role', 'text', 'createdAt'])
+      && data.keys().hasOnly(['ownerId', 'businessId', 'role', 'text', 'createdAt'])
+      && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+      && data.businessId is string && data.businessId == userId && isValidId(data.businessId)
+      && data.role is string && data.role in ['user', 'model']
+      && data.text is string && data.text.size() >= 1 && data.text.size() <= 4000
+      && data.createdAt is timestamp;
+    }
+
+    function isValidProduct(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'businessId', 'name', 'price', 'category',
+        'description', 'imageUrl', 'featured', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'businessId', 'name', 'price', 'category',
+        'description', 'imageUrl', 'featured', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+      && data.businessId is string && data.businessId == userId && isValidId(data.businessId)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.price is string && data.price.size() <= 40
+      && data.category is string && data.category.size() <= 60
+      && data.description is string && data.description.size() <= 600
+      && data.imageUrl is string && data.imageUrl.size() <= 240
+      && data.imageUrl.matches('^($|/api/uploads/[a-zA-Z0-9_\\-]+/[a-zA-Z0-9_\\-]+\\.(jpg|png|webp))$')
+      && data.featured is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /businesses/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidBusinessProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidBusinessProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessName', 'category', 'location', 'description',
+          'productsServices', 'targetAudience', 'marketingGoals',
+          'preferredPlatforms', 'onboardingCompleted', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Products Catalog Subcollection (Master Gate)
+      match /products/{productId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(productId) && businessExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(productId)
+          && isValidProduct(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && businessExists(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(productId)
+          && isValidProduct(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().businessId == existing().businessId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'price', 'category', 'description', 'imageUrl', 'featured', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['featured', 'updatedAt'])
+          )
+          && businessExists(userId);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(productId) && businessExists(userId);
+      }
+
+      // Campaigns Subcollection (Master Gate)
+      match /campaigns/{campaignId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(campaignId) && businessExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(campaignId)
+          && isValidCampaign(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && businessExists(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(campaignId)
+          && isValidCampaign(incoming(), userId)
+          && existing().status != 'Completed'
+          && incoming().ownerId == existing().ownerId
+          && incoming().businessId == existing().businessId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'product', 'objective', 'targetAudience', 'platform',
+              'budget', 'startDate', 'endDate', 'status', 'aiPlan', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          && businessExists(userId);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(campaignId) && businessExists(userId);
+      }
+
+      // Saved Content Items Subcollection (Master Gate)
+      match /contentItems/{contentId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(contentId) && businessExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(contentId)
+          && isValidContentItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && businessExists(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(contentId)
+          && isValidContentItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().businessId == existing().businessId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'caption', 'hashtags', 'callToAction', 'bestTimeToPost', 'angle', 'updatedAt'
+          ])
+          && businessExists(userId);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(contentId) && businessExists(userId);
+      }
+
+      // Saved Promotional Offers Subcollection (Master Gate)
+      match /offers/{offerId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(offerId) && businessExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(offerId)
+          && isValidOffer(incoming(), userId)
+          && incoming().createdAt == request.time
+          && businessExists(userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(offerId) && businessExists(userId);
+      }
+
+      // AI Marketing Assistant History Subcollection (Master Gate)
+      match /assistantMessages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(messageId) && businessExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && isValidAssistantMessage(incoming(), userId)
+          && incoming().createdAt == request.time
+          && businessExists(userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(messageId) && businessExists(userId);
+      }
+    }
+  }
+}
